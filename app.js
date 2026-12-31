@@ -21,23 +21,23 @@
   const state = {
     ratio: '3:4',
     format: 'png',
-    templateId: 'three_body',
-    accentColor: '#B8D8FF',
-    textColor: '#F4F8FF',
-    highlightColor: '#FFCA64',
-    frameBgColor: '#090D18',
+    templateId: 'wh40k',
+    accentColor: '#F5E7C8',
+    textColor: '#FAF6EE',
+    highlightColor: '#F3CB72',
+    frameBgColor: '#0B0A0F',
 
-    // Minimalist poster copy (1 punchy headline + 1 optional topic/tag)
-    mainTitle: '一颗水滴飞入太阳系\n人类舰队瞬间{全军覆没}',
-    badgeText: '黑暗森林',
+    // Minimalist poster copy (1 short punchy headline + 1 optional topic/tag)
+    mainTitle: '人类{帝皇}',
+    badgeText: '人物篇',
 
     // Typography
     font: 'serif',
     textEffect: 'glow', // 'outline' | 'comic' | 'glow'
     align: 'center',
-    titleSize: 96,
+    titleSize: 108,
     keywordScale: 1.35,
-    titleY: 80,
+    titleY: 84,
     textOffsetX: 0,
     textOffsetY: 0,
 
