@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>漫帧 · 动漫解说封面工坊</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Single-line studio header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-name">漫帧封面工坊</h1>
+      </div>
+
+      <div class="topbar-center">
+        <div class="segmented" role="radiogroup" aria-label="画布比例" id="ratioGroup">
+          <button type="button" class="seg-item active" data-ratio="3:4" aria-checked="true">3:4 竖版</button>
+          <button type="button" class="seg-item" data-ratio="9:16" aria-checked="false">9:16 全屏</button>
+          <button type="button" class="seg-item" data-ratio="4:3" aria-checked="false">4:3 横版</button>
+          <button type="button" class="seg-item" data-ratio="16:9" aria-checked="false">16:9 宽屏</button>
+        </div>
+        <span class="resolution-readout" id="resolutionReadout">1080 × 1440</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented compact" role="radiogroup" aria-label="导出格式" id="formatGroup">
+          <button type="button" class="seg-item active" data-format="png" aria-checked="true">PNG</button>
+          <button type="button" class="seg-item" data-format="jpeg" aria-checked="false">JPG</button>
+        </div>
+        <button type="button" class="btn-primary" id="exportBtn">导出高清封面</button>
+      </div>
+    </header>
+
+    <!-- Main 3-column studio workspace -->
+    <main class="workspace">
+      <!-- Left Rail: 8 Anime Border Templates & Palettes -->
+      <aside class="panel panel-left" aria-label="动漫边框模板">
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>多风格边框模板</h2>
+            <span class="muted-meta" id="activeTemplateName">战锤40K</span>
+          </div>
+          <div class="template-grid" id="templateGrid"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>边框主配色</h2>
+            <label class="color-picker-wrap" title="自定义边框颜色">
+              <input type="color" id="customAccentColor" value="#E8C068" aria-label="自定义边框主色">
+              <span class="color-picker-label">自选色</span>
+            </label>
+          </div>
+          <div class="swatch-row" id="paletteRow"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>我的常用套版</h2>
+            <button type="button" class="text-action" id="savePresetBtn">存为套版</button>
+          </div>
+          <div class="preset-list" id="presetList">
+            <p class="empty-hint">把常用的边框、配色和字效存下来，下期视频一键套用。</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Stage: Interactive Live Canvas -->
+      <section class="stage-area" aria-label="封面实时预览区" id="stageDropzone">
+        <div class="stage-canvas-wrap" id="canvasWrap">
+          <canvas id="coverCanvas"></canvas>
+          <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+            <span>松开鼠标即可替换动漫封面图</span>
+          </div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" id="quickUploadBtn">替换封面图</button>
+            <button type="button" class="tool-btn" id="cycleSampleBtn">切换示例图</button>
+            <button type="button" class="tool-btn" id="fitImageBtn">画面居中铺满</button>
+            <label class="toggle-control">
+              <input type="checkbox" id="topFogToggle" checked>
+              <span>顶部雾化</span>
+            </label>
+            <label class="toggle-control">
+              <input type="checkbox" id="bottomFogToggle" checked>
+              <span>下半截雾化</span>
+            </label>
+            <label class="toggle-control">
+              <input type="checkbox" id="safeGuideToggle">
+              <span>抖音主页裁切线</span>
+            </label>
+          </div>
+          <span class="stage-hint" id="stageHint">直接拖入图片或 Ctrl+V 粘贴截图，拖动挪位置，滚轮调大小</span>
+        </div>
+      </section>
+
+      <!-- Right Inspector: Streamlined Controls -->
+      <aside class="panel panel-right" aria-label="编辑参数">
+        <div class="inspector-tabs">
+          <div class="segmented full" role="tablist" id="inspectorTabGroup">
+            <button type="button" class="seg-item active" role="tab" data-tab="text" aria-selected="true">封面文字</button>
+            <button type="button" class="seg-item" role="tab" data-tab="image" aria-selected="false">画面底图</button>
+            <button type="button" class="seg-item" role="tab" data-tab="frame" aria-selected="false">边框微调</button>
+          </div>
+        </div>
+
+        <div class="inspector-body">
+          <!-- Tab 1: Streamlined Anime Text Controls -->
+          <div class="tab-pane active" data-pane="text">
+            <div class="field-group">
+              <div class="field-head">
+                <label for="mainTitleInput">大标题（留空则纯图无字）</label>
+                <button type="button" class="text-action" id="highlightSelectionBtn">选中词高亮放大</button>
+              </div>
+              <textarea id="mainTitleInput" rows="2" placeholder="输入简短标题，可回车换行"></textarea>
+              <p class="field-tip">把重点词用 <code>{大括号}</code> 括起来，会自动放大变色。</p>
+            </div>
+
+            <div class="field-group">
+              <label for="badgeInput">副标 / 主题词（可选，留空隐藏）</label>
+              <input type="text" id="badgeInput" placeholder="如：人类帝皇 / 深度解说 / 荷鲁斯之乱">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field-group">
+              <label>字效风格</label>
+              <div class="segmented full" id="textEffectGroup">
+                <button type="button" class="seg-item active" data-effect="outline">动漫描边</button>
+                <button type="button" class="seg-item" data-effect="comic">立体漫字</button>
+                <button type="button" class="seg-item" data-effect="glow">渐变流光</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="fontSelect">字体</label>
+                <select id="fontSelect">
+                  <option value="sans">思源黑体</option>
+                  <option value="serif">思源重宋</option>
+                  <option value="system">粗黑漫字</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>对齐</label>
+                <div class="segmented full" id="alignGroup">
+                  <button type="button" class="seg-item" data-align="left">左</button>
+                  <button type="button" class="seg-item active" data-align="center">中</button>
+                  <button type="button" class="seg-item" data-align="right">右</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="titleSizeRange">标题字号</label>
+                <span class="num-val" id="titleSizeVal">108</span>
+              </div>
+              <input type="range" id="titleSizeRange" min="52" max="188" value="108">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="keywordScaleRange">重点词放大</label>
+                <span class="num-val" id="keywordScaleVal">1.32×</span>
+              </div>
+              <input type="range" id="keywordScaleRange" min="100" max="175" value="132">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="titleYRange">文字上下位置</label>
+                <span class="num-val" id="titleYVal">81%</span>
+              </div>
+              <input type="range" id="titleYRange" min="12" max="90" value="81">
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="textColorInput">文字颜色</label>
+                <div class="color-field">
+                  <input type="color" id="textColorInput" value="#FFFFFF">
+                  <span class="num-val" id="textColorHex">#FFFFFF</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="highlightColorInput">重点词颜色</label>
+                <div class="color-field">
+                  <input type="color" id="highlightColorInput" value="#FFE066">
+                  <span class="num-val" id="highlightColorHex">#FFE066</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="tool-btn full" id="resetTextPosBtn">文字归位</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Image & Background -->
+          <div class="tab-pane" data-pane="image">
+            <div class="field-group">
+              <label>封面人物 / 番剧截图</label>
+              <div class="upload-box" id="imageUploadBox">
+                <input type="file" id="imageFileInput" accept="image/*" hidden>
+                <button type="button" class="btn-secondary" id="uploadTriggerBtn">选择本地图片</button>
+                <p class="field-tip">支持直接把截图拖进中间画布，或 Ctrl+V 粘贴</p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>内置氛围演示图</label>
+              <div class="segmented full" id="sampleBgGroup">
+                <button type="button" class="seg-item active" data-sample="eclipse">日蚀暮光</button>
+                <button type="button" class="seg-item" data-sample="neonRain">霓虹雨夜</button>
+                <button type="button" class="seg-item" data-sample="jadeMoon">青月烟山</button>
+                <button type="button" class="seg-item" data-sample="solid">纯色</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="imgScaleRange">画面缩放</label>
+                <span class="num-val" id="imgScaleVal">100%</span>
+              </div>
+              <input type="range" id="imgScaleRange" min="40" max="260" value="100">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="imgBrightnessRange">亮度</label>
+                <span class="num-val" id="imgBrightnessVal">100%</span>
+              </div>
+              <input type="range" id="imgBrightnessRange" min="60" max="145" value="100">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="imgContrastRange">通透对比度</label>
+                <span class="num-val" id="imgContrastVal">104%</span>
+              </div>
+              <input type="range" id="imgContrastRange" min="70" max="150" value="104">
+            </div>
+
+            <div class="field-group">
+              <label>下半截雾化风格</label>
+              <div class="segmented full" id="fogModeGroup">
+                <button type="button" class="seg-item active" data-fog="dark">深色柔雾</button>
+                <button type="button" class="seg-item" data-fog="pure">纯毛玻璃</button>
+                <button type="button" class="seg-item" data-fog="light">浅色奶雾</button>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="fogStrengthRange">雾化模糊强度</label>
+                <span class="num-val" id="fogStrengthVal">86%</span>
+              </div>
+              <input type="range" id="fogStrengthRange" min="0" max="100" value="86">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="topFogHeightRange">顶部雾化高度</label>
+                <span class="num-val" id="topFogHeightVal">24%</span>
+              </div>
+              <input type="range" id="topFogHeightRange" min="10" max="48" value="24">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="fogHeightRange">下半截雾化高度</label>
+                <span class="num-val" id="fogHeightVal">46%</span>
+              </div>
+              <input type="range" id="fogHeightRange" min="20" max="68" value="46">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field-group">
+              <div class="field-head">
+                <label>频道头像 / 水印 Logo（可选）</label>
+                <button type="button" class="text-action" id="clearLogoBtn">移除</button>
+              </div>
+              <input type="file" id="logoFileInput" accept="image/*" hidden>
+              <div class="field-row-2">
+                <button type="button" class="tool-btn" id="uploadLogoBtn">上传头像图</button>
+                <select id="logoPosSelect" aria-label="Logo位置">
+                  <option value="tl">左上角</option>
+                  <option value="tr">右上角</option>
+                  <option value="bl">左下角</option>
+                  <option value="br">右下角</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="logoSizeRange">头像大小</label>
+                <span class="num-val" id="logoSizeVal">96</span>
+              </div>
+              <input type="range" id="logoSizeRange" min="40" max="220" value="96">
+            </div>
+          </div>
+
+          <!-- Tab 3: Frame Fine-Tuning -->
+          <div class="tab-pane" data-pane="frame">
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="framePaddingRange">细边粗细</label>
+                <span class="num-val" id="framePaddingVal">100%</span>
+              </div>
+              <input type="range" id="framePaddingRange" min="45" max="220" value="100">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="frameWeightRange">内细线粗细</label>
+                <span class="num-val" id="frameWeightVal">100%</span>
+              </div>
+              <input type="range" id="frameWeightRange" min="50" max="200" value="100">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="frameGlowRange">流光与装饰亮度</label>
+                <span class="num-val" id="frameGlowVal">75%</span>
+              </div>
+              <input type="range" id="frameGlowRange" min="0" max="100" value="75">
+            </div>
+
+            <div class="field-group">
+              <label for="frameBgColorInput">纯色底图背景</label>
+              <div class="color-field">
+                <input type="color" id="frameBgColorInput" value="#171824">
+                <span class="num-val" id="frameBgColorHex">#171824</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="action-row">
+              <button type="button" class="tool-btn full" id="resetFrameBtn">恢复当前模板默认参数</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="frames.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
